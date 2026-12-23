@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-pitch-950 text-slate-100 font-sans min-h-screen;
+  }
+}
+
+@layer utilities {
+  .card-surface {
+    @apply bg-pitch-900 border border-pitch-700/80 rounded-2xl;
+  }
+
+  .live-dot {
+    @apply inline-block h-2.5 w-2.5 rounded-full bg-turf-400 animate-pulse;
+  }
+}

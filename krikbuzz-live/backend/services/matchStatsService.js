@@ -14,9 +14,17 @@ const getMatchStatistics = async (matchId) => {
     throw new ApiError(404, `Match not found: ${matchId}`, { code: 'MATCH_NOT_FOUND' });
   }
 
+  const previousInningsBall = await Ball.findOne({
+    matchId: normalizedId,
+    innings: { $ne: match.innings },
+  })
+    .sort({ seq: -1 })
+    .select({ seq: 1 })
+    .lean();
   const inningsBalls = await Ball.find({
     matchId: normalizedId,
     innings: match.innings,
+    seq: { $gt: previousInningsBall?.seq || 0 },
   })
     .sort({ seq: 1 })
     .lean();

@@ -2,7 +2,9 @@ const request = require('supertest');
 const { createApp } = require('../app');
 const Ball = require('../models/Ball');
 const ChatMessage = require('../models/ChatMessage');
+const Match = require('../models/Match');
 const { ensureDemoMatch, recordDelivery, registerDeliveryHooks } = require('../services/matchService');
+const { getMatchStatistics } = require('../services/matchStatsService');
 const { chatRateLimiter } = require('../services/rateLimiter');
 const { processCommentaryJob } = require('../services/commentaryService');
 const { UNKNOWN_ANSWER } = require('../services/askService');
@@ -99,6 +101,44 @@ describe('Phases 7 & 8: Fan chat rate limit, 422 moderation, AI commentary & Ask
     expect(saved.aiCommentary).toMatch(/SIX/i);
     expect(saved.aiCommentary).toContain(saved.batsman);
     expect(saved.aiCommentary).toContain(saved.bowler);
+  });
+
+  test('Ask Match statistics exclude balls from previous continuous demo innings', async () => {
+    const match = await Match.findOne({ matchId: 'demo' });
+    match.innings = 2;
+    match.score = 7;
+    match.legalBalls = 2;
+    match.lastSeq = 5;
+    await match.save();
+
+    const ball = (innings, seq, runs) => ({
+      matchId: 'demo',
+      innings,
+      seq,
+      over: 0,
+      ball: seq,
+      runs,
+      batsmanRuns: runs,
+      extras: 0,
+      extrasType: 'none',
+      isLegal: true,
+      isWicket: false,
+      batsman: 'Test Batter',
+      nonStriker: 'Other Batter',
+      bowler: 'Test Bowler',
+      timestamp: new Date(),
+    });
+    await Ball.create([
+      ball(1, 1, 1),
+      ball(2, 2, 6),
+      ball(1, 3, 2),
+      ball(2, 4, 3),
+      ball(2, 5, 4),
+    ]);
+
+    const stats = await getMatchStatistics('demo');
+    expect(stats.currentInningsBallsRecorded).toBe(2);
+    expect(stats.oversBreakdown[0].runs).toBe(7);
   });
 
   test('Ask the Match returns exact stored match statistics and safe fallback for unknown questions', async () => {

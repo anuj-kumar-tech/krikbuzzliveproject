@@ -11,6 +11,15 @@ describe('Phase 1: Backend foundation & health checks', () => {
     expect(res.body).toEqual({ status: 'ok' });
   });
 
+  test('GET /api/health allows the deployed frontend origin', async () => {
+    const res = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://krikbuzzliveproject.vercel.app');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['access-control-allow-origin']).toBe('https://krikbuzzliveproject.vercel.app');
+  });
+
   test('GET /api/health/details returns database connectivity metadata', async () => {
     const res = await request(app).get('/api/health/details');
     expect(res.status).toBe(200);

@@ -14,11 +14,14 @@ const parseNumber = (value, defaultValue) => {
 };
 
 const parseCorsOrigins = (value) => {
-  if (!value) return ['http://localhost:5173'];
-  return value
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean);
+  const configuredOrigins = value
+    ? value
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
+    : ['http://localhost:5173'];
+
+  return [...new Set([...configuredOrigins, 'https://krikbuzzliveproject.vercel.app'])];
 };
 
 const env = {

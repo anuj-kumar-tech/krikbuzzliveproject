@@ -5,6 +5,7 @@ const { env } = require('../config/env');
  * Never exposes API keys to the frontend and always fails safely with a timeout.
  */
 const isAiConfigured = () => {
+  if (env.isTest) return false;
   if (env.ai.provider === 'gemini') return Boolean(env.ai.geminiApiKey);
   if (env.ai.provider === 'groq') return Boolean(env.ai.groqApiKey);
   return false;

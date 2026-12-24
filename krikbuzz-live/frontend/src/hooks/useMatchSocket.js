@@ -3,9 +3,13 @@ import { io } from 'socket.io-client';
 import { fetchBallsApi, fetchChatHistoryApi, fetchLeaderboardApi, fetchMatchApi } from '../services/api';
 
 const resolveWsOrigin = () => {
-  const configured = import.meta.env.VITE_WS_URL;
-  if (configured) return configured;
-  return window.location.origin;
+  const configured = import.meta.env.VITE_WS_URL || import.meta.env.VITE_API_URL || window.location.origin;
+  const url = new URL(configured, window.location.origin);
+
+  if (url.protocol === 'wss:') url.protocol = 'https:';
+  if (url.protocol === 'ws:') url.protocol = 'http:';
+
+  return url.origin;
 };
 
 /**

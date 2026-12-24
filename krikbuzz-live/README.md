@@ -228,7 +228,8 @@ To eliminate the classic replay/live gap:
    - Root directory: `krikbuzz-live/frontend`
    - Framework preset: `Vite`
    - Set `VITE_API_URL=https://<render-app>.onrender.com/api`
-   - Set `VITE_WS_URL=https://<render-app>.onrender.com`
+   - Set `VITE_WS_URL=https://<render-app>.onrender.com` (origin only; the client uses the `/ws` Socket.IO path)
+   - Ensure the backend `CORS_ORIGIN` includes the exact Vercel frontend origin. The deployed Krikbuzz origin is included by default.
 
 ---
 

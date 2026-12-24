@@ -131,6 +131,7 @@ const getMatchStatistics = async (matchId) => {
     topBowler,
     batsmen,
     bowlers,
+    oversBreakdown,
     lastOver,
     recentWickets,
   };

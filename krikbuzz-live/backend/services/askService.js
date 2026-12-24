@@ -3,6 +3,39 @@ const { isAiConfigured, generateText } = require('./aiClient');
 
 const UNKNOWN_ANSWER = "I don't have enough match data to answer that question accurately.";
 
+const OVER_ORDINALS = {
+  first: 1,
+  second: 2,
+  third: 3,
+  fourth: 4,
+  fifth: 5,
+  sixth: 6,
+  seventh: 7,
+  eighth: 8,
+  ninth: 9,
+  tenth: 10,
+  eleventh: 11,
+  twelfth: 12,
+  thirteenth: 13,
+  fourteenth: 14,
+  fifteenth: 15,
+  sixteenth: 16,
+  seventeenth: 17,
+  eighteenth: 18,
+  nineteenth: 19,
+  twentieth: 20,
+};
+
+const findOverNumber = (question) => {
+  const match = question.match(
+    /\b(?:(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|\d{1,2})(?:st|nd|rd|th)?\s+over|over\s+(?:number\s+)?(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|\d{1,2})(?:st|nd|rd|th)?)\b/i
+  );
+  if (!match) return null;
+
+  const ordinal = (match[1] || match[2]).toLowerCase();
+  return OVER_ORDINALS[ordinal] || Number(ordinal);
+};
+
 const findMentionedBatsman = (question, batsmen) => {
   const q = question.toLowerCase();
   return batsmen.find((b) => {
@@ -131,6 +164,15 @@ const tryDeterministicAnswer = (question, stats) => {
     return `${stats.overs} overs have been bowled in innings ${stats.innings} by ${stats.bowlingTeam}.`;
   }
 
+  const requestedOver = findOverNumber(q);
+  if (requestedOver && /\b(?:runs?|score|scored|happened|total)\b/i.test(q)) {
+    const over = stats.oversBreakdown.find((item) => item.over === requestedOver - 1);
+    if (!over) return UNKNOWN_ANSWER;
+
+    const progress = over.legalBalls >= 6 ? '' : ' so far';
+    return `In over ${requestedOver} of innings ${stats.innings}, ${over.runs} run${over.runs === 1 ? ' was' : 's were'} scored${progress} with ${over.wickets} wicket${over.wickets === 1 ? '' : 's'} fallen.`;
+  }
+
   // Last over summary
   if (/(last over|previous over|recent over|what happened in the last over)/i.test(q)) {
     if (!stats.lastOver) return UNKNOWN_ANSWER;
@@ -146,6 +188,10 @@ const tryDeterministicAnswer = (question, stats) => {
   }
   if (/(which teams|who is playing|what teams)/i.test(q)) {
     return `${stats.battingTeam} is batting against ${stats.bowlingTeam} in ${stats.title}.`;
+  }
+
+  if (/\bwhat(?:'s|s| is)\s+(?:going on|happening)\b|\bgive me (?:a )?match update\b|\bcurrent match situation\b/i.test(q)) {
+    return `Current match update: ${stats.battingTeam} are ${stats.score}/${stats.wickets} after ${stats.overs} overs (run rate ${stats.runRate}). ${stats.currentStriker} is on strike with ${stats.currentNonStriker}, and ${stats.currentBowler} is bowling.`;
   }
 
   return null;

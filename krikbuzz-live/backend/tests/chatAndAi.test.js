@@ -123,6 +123,21 @@ describe('Phases 7 & 8: Fan chat rate limit, 422 moderation, AI commentary & Ask
     expect(teamRuns.body.answer).toContain('10');
     expect(teamRuns.body.answer).toContain('1 wicket');
 
+    const firstOver = await request(app)
+      .post('/api/matches/demo/ask')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ question: 'What runs in the first over?' });
+    expect(firstOver.status).toBe(200);
+    expect(firstOver.body.answer).toContain('over 1');
+    expect(firstOver.body.answer).toContain('10 runs');
+
+    const matchUpdate = await request(app)
+      .post('/api/matches/demo/ask')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ question: "What's going on?" });
+    expect(matchUpdate.status).toBe(200);
+    expect(matchUpdate.body.answer).toContain('10/1');
+
     const sixes = await request(app)
       .post('/api/matches/demo/ask')
       .set('Authorization', `Bearer ${userToken}`)
